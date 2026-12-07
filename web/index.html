@@ -12,6 +12,37 @@
   <canvas id="hud" width="800" height="900"></canvas>
   <div id="boot">Loading…</div>
 </main>
+<div id="keyboard-notice" hidden>
+  <div class="notice-card">
+    <h1>Keyboard required</h1>
+    <p>Starfall is played on a physical keyboard: WASD or arrow keys to fly,
+       Space to fire, number keys for the menus. Taps and swipes do nothing.</p>
+    <p>Open this page on a computer to play properly.</p>
+    <p class="dismiss-hint">tap anywhere to continue anyway</p>
+  </div>
+</div>
+<script>
+// Starfall has no touch controls, so warn visitors whose screen looks like a
+// touch-only device before they hit a menu they can't drive. Coarse pointer
+// means phone/tablet; a phone-sized viewport catches phone browsers that
+// report a fine pointer (desktop mode). Checked once at load: the notice is
+// dismissible either way, and a tablet with a Bluetooth keyboard can play.
+(function () {
+  var el = document.getElementById("keyboard-notice");
+  if (!el) return;
+  var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  var tiny = window.innerWidth < 600 || window.innerHeight < 480;
+  if (!coarse && !tiny) return;
+  function dismiss() {
+    el.hidden = true;
+    window.removeEventListener("pointerdown", dismiss);
+    window.removeEventListener("keydown", dismiss);
+  }
+  el.hidden = false;
+  window.addEventListener("pointerdown", dismiss);
+  window.addEventListener("keydown", dismiss);
+})();
+</script>
 <script src="wasm_exec.js"></script>
 <script>
 (async () => {

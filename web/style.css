@@ -46,3 +46,47 @@ body {
   color: #9fb4ff;
   font-size: 18px;
 }
+
+/* Touch-device warning (see index.html): covers the whole viewport, letterbox
+   bars included, so it reads as a page-level notice rather than game UI. */
+#keyboard-notice {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(5, 6, 13, 0.94);
+  color: #e8ecff;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* display:flex above would beat the UA rule for [hidden]; make hidden win. */
+#keyboard-notice[hidden] {
+  display: none;
+}
+
+.notice-card {
+  max-width: 34rem;
+  line-height: 1.5;
+}
+
+.notice-card h1 {
+  color: #9fb4ff;
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  margin-bottom: 1em;
+}
+
+.notice-card p {
+  margin-bottom: 1em;
+}
+
+.dismiss-hint {
+  color: #9fb4ff;
+  font-size: 13px;
+  margin-top: 1.5em;
+  opacity: 0.75;
+}

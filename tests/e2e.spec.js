@@ -523,3 +523,78 @@ test('frame-rate cap paces rendered frames to the chosen limit', async ({ page }
 
   expect(errors, 'unexpected page errors: ' + errors.join(' | ')).toEqual([]);
 });
+
+// --- Keyboard-required notice (no touch controls exist yet) -----------------
+
+test('desktop play is untouched by the keyboard notice', async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto('/');
+  await waitBooted(page);
+
+  // Default desktop context: fine pointer, wide viewport — the notice must
+  // stay out of the way, including once gameplay starts.
+  const notice = page.locator('#keyboard-notice');
+  await expect(notice).toBeHidden();
+
+  await page.keyboard.press('2'); // menu: solo
+  await expect
+    .poll(() => page.evaluate(() => window.__starfall.state()), { timeout: 10_000 })
+    .toBe('Playing');
+  await expect(notice).toBeHidden();
+
+  expect(errors, 'unexpected page errors: ' + errors.join(' | ')).toEqual([]);
+});
+
+test.describe('touch devices', () => {
+  // Phone-like context: Chromium reports a coarse primary pointer whenever
+  // hasTouch emulation is on, which is what real phones do.
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test('phones get a keyboard-required notice and can dismiss it', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto('/');
+    await waitBooted(page); // the wasm boots fine behind the notice
+
+    const notice = page.locator('#keyboard-notice');
+    await expect(notice).toBeVisible();
+    await expect(notice).toContainText('Keyboard required');
+    await expect(notice).toContainText('number keys for the menus');
+
+    // Tapping clears it — tablets with Bluetooth keyboards can genuinely play.
+    await notice.tap();
+    await expect(notice).toBeHidden();
+
+    // ...and the dismissed notice leaves a fully playable game behind.
+    await page.keyboard.press('2'); // menu: solo
+    await expect
+      .poll(() => page.evaluate(() => window.__starfall.state()), { timeout: 10_000 })
+      .toBe('Playing');
+
+    expect(errors, 'unexpected page errors: ' + errors.join(' | ')).toEqual([]);
+  });
+});
+
+test.describe('narrow viewports', () => {
+  // No touch emulation: reports a fine pointer, so only the phone-sized
+  // viewport heuristic can trigger here (mirrors a phone browser in
+  // "desktop mode", or a deliberately tiny desktop window).
+  test.use({ viewport: { width: 500, height: 900 } });
+
+  test('phone-sized windows get the notice without any touch support', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto('/');
+    await waitBooted(page);
+
+    const notice = page.locator('#keyboard-notice');
+    await expect(notice).toBeVisible();
+    expect(
+      await page.evaluate(() => window.matchMedia('(pointer: coarse)').matches),
+      'this scenario must exercise the viewport branch, not the pointer branch',
+    ).toBe(false);
+
+    await notice.click();
+    await expect(notice).toBeHidden();
+
+    expect(errors, 'unexpected page errors: ' + errors.join(' | ')).toEqual([]);
+  });
+});
