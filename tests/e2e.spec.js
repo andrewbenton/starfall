@@ -196,6 +196,71 @@ test('pause toggles the game state', async ({ page }) => {
   expect(errors, 'unexpected page errors: ' + errors.join(' | ')).toEqual([]);
 });
 
+test('modifier-key chords are left to the browser', async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto('/');
+  await waitBooted(page);
+
+  // Synthetic cancelable events expose exactly what the key handler does to
+  // each event: bare game keys are still swallowed so the page never scrolls
+  // mid-fight, while Ctrl/Cmd/Alt chords pass through untouched so shortcuts
+  // like reload, print, and save keep working. Each keydown gets a matching
+  // keyup so no held-key state leaks between the checks.
+  const prevented = await page.evaluate(() => {
+    const fire = (init) => {
+      const opts = { bubbles: true, cancelable: true, ...init };
+      const downEv = new KeyboardEvent('keydown', opts);
+      document.dispatchEvent(downEv);
+      document.dispatchEvent(new KeyboardEvent('keyup', opts));
+      return downEv.defaultPrevented;
+    };
+    return {
+      bareGameKey: fire({ code: 'Space' }),
+      nonGameKey: fire({ code: 'KeyQ' }),
+      ctrlChord: fire({ code: 'Space', ctrlKey: true }),
+      metaChord: fire({ code: 'Space', metaKey: true }),
+      altChord: fire({ code: 'Space', altKey: true }),
+      shiftChord: fire({ code: 'Space', shiftKey: true }),
+    };
+  });
+  expect(prevented.bareGameKey, 'bare game keys should be preventDefault-ed').toBe(true);
+  expect(prevented.nonGameKey, 'non-game keys were never intercepted').toBe(false);
+  expect(prevented.ctrlChord, 'Ctrl chords must keep their browser default').toBe(false);
+  expect(prevented.metaChord, 'Cmd chords must keep their browser default').toBe(false);
+  expect(prevented.altChord, 'Alt chords must keep their browser default').toBe(false);
+  // Shift is deliberately not treated as a browser modifier: combos stay
+  // game input, so they must still be swallowed like bare keys.
+  expect(prevented.shiftChord, 'Shift combos remain game input').toBe(true);
+
+  // Chords must not drive the game either: Ctrl+2 at the menu does not start
+  // a match, and Ctrl+Escape mid-match does not pause it.
+  await page.keyboard.press('Control+2');
+  expect(await page.evaluate(() => window.__starfall.state()), 'chord must not select').toBe('Menu');
+  await page.keyboard.press('2');
+  await expect
+    .poll(() => page.evaluate(() => window.__starfall.state()))
+    .toBe('Playing');
+  await page.keyboard.press('Control+Escape');
+  expect(await page.evaluate(() => window.__starfall.state()), 'chord must not pause').toBe('Playing');
+
+  // A movement key released while a modifier is held must not stay latched:
+  // the browser reports that keyup with the modifier flag set, and ignoring
+  // it would leave the ship drifting until the window loses focus.
+  const y0 = (await page.evaluate(() => window.__starfall.ships()[0])).y;
+  await page.keyboard.down('w');
+  await page.waitForTimeout(400);
+  const y1 = (await page.evaluate(() => window.__starfall.ships()[0])).y;
+  expect(Math.abs(y1 - y0), 'holding W should move the ship').toBeGreaterThan(20);
+  await page.keyboard.down('Control');
+  await page.keyboard.up('w'); // this keyup arrives flagged with ctrlKey
+  await page.keyboard.up('Control');
+  await page.waitForTimeout(400);
+  const y2 = (await page.evaluate(() => window.__starfall.ships()[0])).y;
+  expect(Math.abs(y2 - y1), 'releasing W under Ctrl must not leave it latched').toBeLessThan(20);
+
+  expect(errors, 'unexpected page errors: ' + errors.join(' | ')).toEqual([]);
+});
+
 test('pause menu offers options and quit-to-menu', async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto('/');
