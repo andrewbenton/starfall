@@ -98,6 +98,20 @@ func installKeys(doc js.Value) {
 	keyHandler := func(down bool) js.Func {
 		return js.FuncOf(func(this js.Value, args []js.Value) interface{} {
 			e := args[0]
+			// Ctrl/Cmd/Alt chords belong to the browser, not the game: skip
+			// them entirely so shortcuts like reload, print, and save keep
+			// working mid-match instead of being swallowed by preventDefault.
+			// Shift is deliberately not filtered: it never shadows a browser
+			// shortcut on its own.
+			if e.Get("ctrlKey").Bool() || e.Get("metaKey").Bool() || e.Get("altKey").Bool() {
+				if !down {
+					// A movement key may have been held when the chord began,
+					// and its keyup arrives with the modifier still flagged.
+					// Clear it anyway, or the ship would drift until blur.
+					keys[e.Get("code").String()] = false
+				}
+				return nil
+			}
 			code := e.Get("code").String()
 			if gameKeys[code] {
 				e.Call("preventDefault")
