@@ -1,5 +1,7 @@
 # Starfall
 
+**Play now: <https://andrewbenton.github.io/starfall/>** (keyboard required)
+
 A browser-based Galaga-like written in **Go** compiled to WebAssembly and
 drawn on a **WebGL canvas**. No game engine, no external dependencies —
 standard library only, by design.
