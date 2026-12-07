@@ -45,7 +45,9 @@ var gameKeys = map[string]bool{
 	"ArrowUp": true, "ArrowDown": true, "ArrowLeft": true, "ArrowRight": true,
 	"KeyP": true, "Escape": true, "KeyR": true, "KeyM": true,
 	"Digit0": true, "Digit1": true, "Digit2": true, "Digit3": true,
+	"Digit4":  true,
 	"Numpad0": true, "Numpad1": true, "Numpad2": true, "Numpad3": true,
+	"Numpad4": true,
 }
 
 func main() {
@@ -170,8 +172,10 @@ func handlePress(code string) {
 		case "Digit1", "Numpad1":
 			g.HandleAction(game.ActionSelectSingle)
 		case "Digit2", "Numpad2":
-			g.HandleAction(game.ActionSelectTwoPlayer)
+			g.HandleAction(game.ActionSelectSolo)
 		case "Digit3", "Numpad3":
+			g.HandleAction(game.ActionSelectTwoPlayer)
+		case "Digit4", "Numpad4":
 			g.HandleAction(game.ActionOptions)
 		}
 	case game.StateDifficulty:
@@ -344,8 +348,11 @@ func installTestBridge() {
 	expose("ready", func() interface{} { return true })
 	expose("state", func() interface{} { return g.State.String() })
 	expose("mode", func() interface{} {
-		if g.Mode == game.ModeTwoPlayer {
+		switch g.Mode {
+		case game.ModeTwoPlayer:
 			return "two-player"
+		case game.ModeSolo:
+			return "solo"
 		}
 		return "single"
 	})

@@ -14,6 +14,7 @@ const (
 	ActionNone Action = iota
 	ActionPause
 	ActionSelectSingle
+	ActionSelectSolo
 	ActionSelectTwoPlayer
 	ActionSelectEasy
 	ActionSelectMedium

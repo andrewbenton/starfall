@@ -17,7 +17,8 @@ type enemyAggression struct {
 }
 
 // neutralAggression is the baseline board every baseline constant was tuned
-// against. Two-player matches use it regardless of the stored difficulty.
+// against. Modes without a difficulty knob (solo, two-player) use it
+// regardless of the stored difficulty.
 func neutralAggression() enemyAggression {
 	return enemyAggression{1, 1, 1, 1}
 }
@@ -41,7 +42,7 @@ func aggressionFor(_ Difficulty) enemyAggression {
 
 // aggression returns the active enemy pressure profile for the current match.
 func (g *Game) aggression() enemyAggression {
-	if g.Mode == ModeTwoPlayer {
+	if g.Mode != ModeSingle {
 		return neutralAggression()
 	}
 	return aggressionFor(g.Difficulty)

@@ -73,6 +73,23 @@ func TestWinnerLineSinglePlayer(t *testing.T) {
 	}
 }
 
+func TestShipLabelSolo(t *testing.T) {
+	// Solo holds one human ship; it is written from that pilot's view too.
+	g := labelGame(game.ModeSolo, &game.Ship{ID: 0})
+	if got := ShipLabel(g, g.Ships[0]); got != "YOU" {
+		t.Errorf("solo label = %q, want %q", got, "YOU")
+	}
+}
+
+func TestWinnerLineSolo(t *testing.T) {
+	// No rival means nothing to declare over: solo shows no winner banner
+	// even though the lone pilot tops the standings.
+	g := labelGame(game.ModeSolo, &game.Ship{ID: 0, Score: 4200, Kills: 17})
+	if got := WinnerLine(g); got != "" {
+		t.Errorf("solo banner = %q, want empty (no rival)", got)
+	}
+}
+
 func TestWinnerLineTwoPlayer(t *testing.T) {
 	g := labelGame(game.ModeTwoPlayer,
 		&game.Ship{ID: 0, Score: 500, Kills: 4},

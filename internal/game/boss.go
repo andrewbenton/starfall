@@ -91,7 +91,7 @@ type bossThreat struct {
 }
 
 // baselineThreat is the neutral tuning the boss was balanced against; it is
-// also what two-player matches use, since there is no difficulty there.
+// also what modes without a difficulty knob (solo, two-player) use.
 var baselineThreat = bossThreat{hpMul: 1, cadenceMul: 1, speedMul: 1}
 
 func bossThreatFor(d Difficulty) bossThreat {
@@ -105,9 +105,11 @@ func bossThreatFor(d Difficulty) bossThreat {
 	}
 }
 
-// bossThreat reports the active boss scaling for this match.
+// bossThreat reports the active boss scaling for this match. Difficulty
+// only exists in single-player vs the CPU rival; every other mode flies the
+// baseline board.
 func (g *Game) bossThreat() bossThreat {
-	if g.Mode == ModeTwoPlayer {
+	if g.Mode != ModeSingle {
 		return baselineThreat
 	}
 	return bossThreatFor(g.Difficulty)

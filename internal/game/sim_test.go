@@ -132,7 +132,7 @@ func TestFullMatchesAllDifficulties(t *testing.T) {
 func TestFuzzStateAndActions(t *testing.T) {
 	r := rand.New(rand.NewSource(777))
 	actions := []Action{
-		ActionPause, ActionSelectSingle, ActionSelectTwoPlayer,
+		ActionPause, ActionSelectSingle, ActionSelectSolo, ActionSelectTwoPlayer,
 		ActionSelectEasy, ActionSelectMedium, ActionSelectHard,
 		ActionRestart, ActionBackToMenu,
 	}

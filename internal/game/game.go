@@ -110,6 +110,8 @@ func (g *Game) HandleAction(a Action) {
 		switch a {
 		case ActionSelectSingle:
 			g.State = StateDifficulty
+		case ActionSelectSolo:
+			g.startMatch(ModeSolo)
 		case ActionSelectTwoPlayer:
 			g.startMatch(ModeTwoPlayer)
 		case ActionOptions:
@@ -201,14 +203,16 @@ func (g *Game) startMatch(mode Mode, diff ...Difficulty) {
 		}
 	}
 	p1 := mk(0, false)
-	var p2 *Ship
-	if mode == ModeTwoPlayer {
-		p2 = mk(1, false)
-	} else {
-		p2 = mk(1, true)
+	switch mode {
+	case ModeTwoPlayer:
+		g.Ships = []*Ship{p1, mk(1, false)}
+	case ModeSolo:
+		g.Ships = []*Ship{p1}
+	default:
+		p2 := mk(1, true)
 		p2.brain = newCPUBrain(cpuConfigFor(g.Difficulty), NewRand(g.seed^0x5EED))
+		g.Ships = []*Ship{p1, p2}
 	}
-	g.Ships = []*Ship{p1, p2}
 
 	g.startWave()
 }
@@ -221,8 +225,8 @@ func respawnX(id int) float64 {
 }
 
 // Update advances the simulation by dt seconds. in1 drives ship 0; in2
-// drives ship 1 and is ignored in single-player, where the CPU rival is
-// driven by its heuristic brain.
+// drives ship 1 and is ignored where ship 1 is absent (solo) or CPU-driven
+// (single-player vs the rival, steered by its heuristic brain).
 func (g *Game) Update(dt float64, in1, in2 Input) {
 	switch g.State {
 	case StateWaveClear:
@@ -239,8 +243,10 @@ func (g *Game) Update(dt float64, in1, in2 Input) {
 
 	g.Time += dt
 
-	if s := g.Ships[1]; s.IsCPU && s.State == ShipActive {
-		in2 = s.brain.Think(g, s, dt)
+	if len(g.Ships) > 1 {
+		if s := g.Ships[1]; s.IsCPU && s.State == ShipActive {
+			in2 = s.brain.Think(g, s, dt)
+		}
 	}
 
 	g.updateShips(dt, in1, in2)

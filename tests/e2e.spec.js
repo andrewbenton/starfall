@@ -85,7 +85,7 @@ test('starts a two-player match from the keyboard', async ({ page }) => {
   await page.goto('/');
   await waitBooted(page);
 
-  await page.keyboard.press('2'); // menu: two-player
+  await page.keyboard.press('3'); // menu: two-player
 
   await expect
     .poll(() => page.evaluate(() => window.__starfall.state()), { timeout: 10_000 })
@@ -109,12 +109,42 @@ test('starts a two-player match from the keyboard', async ({ page }) => {
   expect(errors, 'unexpected page errors: ' + errors.join(' | ')).toEqual([]);
 });
 
+test('starts a solo match with no CPU opponent', async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto('/');
+  await waitBooted(page);
+
+  await page.keyboard.press('2'); // menu: solo — straight into the match
+
+  await expect
+    .poll(() => page.evaluate(() => window.__starfall.state()), { timeout: 10_000 })
+    .toBe('Playing');
+  await expect
+    .poll(() => page.evaluate(() => window.__starfall.mode()))
+    .toBe('solo');
+
+  // Exactly one ship, and it is the human: no CPU rival anywhere.
+  const ships = await page.evaluate(() => window.__starfall.ships());
+  expect(ships.length).toBe(1);
+  expect(ships[0].isCPU, 'solo has no CPU opponent').toBe(false);
+
+  // The swarm still spawns and firing keeps everything healthy.
+  await expect
+    .poll(() => page.evaluate(() => window.__starfall.enemyCount()), { timeout: 10_000 })
+    .toBeGreaterThan(0);
+  await page.keyboard.down('Space');
+  await page.waitForTimeout(1200);
+  await page.keyboard.up('Space');
+
+  expect(errors, 'unexpected page errors: ' + errors.join(' | ')).toEqual([]);
+});
+
 test('powerups start clean and firing keeps the page healthy', async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto('/');
   await waitBooted(page);
 
-  await page.keyboard.press('2');
+  await page.keyboard.press('3');
   await expect
     .poll(() => page.evaluate(() => window.__starfall.state()))
     .toBe('Playing');
@@ -151,7 +181,7 @@ test('keyboard input moves a ship and advances the simulation', async ({ page })
   await page.goto('/');
   await waitBooted(page);
 
-  await page.keyboard.press('2');
+  await page.keyboard.press('3');
   await expect
     .poll(() => page.evaluate(() => window.__starfall.state()))
     .toBe('Playing');
@@ -178,7 +208,7 @@ test('pause toggles the game state', async ({ page }) => {
   await page.goto('/');
   await waitBooted(page);
 
-  await page.keyboard.press('2');
+  await page.keyboard.press('3');
   await expect
     .poll(() => page.evaluate(() => window.__starfall.state()))
     .toBe('Playing');
@@ -201,7 +231,7 @@ test('pause menu offers options and quit-to-menu', async ({ page }) => {
   await page.goto('/');
   await waitBooted(page);
 
-  await page.keyboard.press('2'); // two-player
+  await page.keyboard.press('3'); // two-player
   await expect
     .poll(() => page.evaluate(() => window.__starfall.state()))
     .toBe('Playing');
@@ -254,7 +284,7 @@ test('bullets carry each pilot identity color', async ({ page }) => {
   await page.goto('/?preserve=1');
   await waitBooted(page);
 
-  await page.keyboard.press('2'); // two-player: both human identities active
+  await page.keyboard.press('3'); // two-player: both human identities active
   await expect
     .poll(() => page.evaluate(() => window.__starfall.state()))
     .toBe('Playing');
@@ -319,7 +349,7 @@ test('options menu adjusts settings and they persist into a match', async ({ pag
   await page.goto('/');
   await waitBooted(page);
 
-  await page.keyboard.press('3'); // menu: options
+  await page.keyboard.press('4'); // menu: options
   await expect
     .poll(() => page.evaluate(() => window.__starfall.state()))
     .toBe('Options');
@@ -362,7 +392,7 @@ test('options menu adjusts settings and they persist into a match', async ({ pag
     .poll(() => page.evaluate(() => window.__starfall.state()))
     .toBe('Menu');
 
-  await page.keyboard.press('2');
+  await page.keyboard.press('3');
   await expect
     .poll(() => page.evaluate(() => window.__starfall.state()))
     .toBe('Playing');
@@ -408,7 +438,7 @@ test('frame-rate cap paces rendered frames to the chosen limit', async ({ page }
   await waitBooted(page);
 
   // Options: step the frame-rate cap OFF -> 30 and leave.
-  await page.keyboard.press('3');
+  await page.keyboard.press('4');
   await page.keyboard.press('ArrowRight');
   await expect
     .poll(() => page.evaluate(() => window.__starfall.maxFPS()))
