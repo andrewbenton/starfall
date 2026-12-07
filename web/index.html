@@ -3,7 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Starfall — Go + WebGL</title>
+<title>Starfall — a retro arcade shooter in your browser</title>
+<meta name="description" content="Retro arcade shooter in your browser: Go compiled to WebAssembly, drawn with WebGL, zero dependencies. Duel a CPU rival, fly solo, or play with a friend.">
+<meta name="theme-color" content="#05060d">
+<!-- Favicon as an inline SVG data URI so the project stays asset-file free.
+     The dart is the P1 ship silhouette in hull cyan on the page background;
+     the small gold triangle below it echoes the engine flame. -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Crect%20width='16'%20height='16'%20rx='3.5'%20fill='%2305060d'/%3E%3Cpath%20d='M8%201.8%2013.2%2013.4%208%2010.4%202.8%2013.4Z'%20fill='%2359e6ff'/%3E%3Cpath%20d='M8%2010.8%209.2%2014.6%208%2013.8%206.8%2014.6Z'%20fill='%23ffcc4d'/%3E%3C/svg%3E">
+<!-- Open Graph tags for clean link previews when the game URL gets shared.
+     No og:image on purpose: crawlers need an absolute http(s) image URL and
+     the project ships no asset files by design. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Starfall">
+<meta property="og:title" content="Starfall — a retro arcade shooter in your browser">
+<meta property="og:description" content="Retro arcade shooter in your browser: Go compiled to WebAssembly, drawn with WebGL, zero dependencies. Duel a CPU rival, fly solo, or play with a friend.">
+<meta property="og:url" content="https://andrewbenton.github.io/starfall/">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
