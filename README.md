@@ -41,6 +41,13 @@ Menus: `1` single-player vs the CPU rival (then `1/2/3` for difficulty),
 `2` solo (no opponent, straight into the match), `3` two-player,
 `4` options, `0/Esc` back. Game over: `R` rematch, `M` menu.
 
+There are **no touch controls**: taps and swipes do nothing, and the menus
+are driven by number keys, so a phone or tablet can't get past the title
+screen. Visitors on touch-primary devices — or any phone-sized window —
+get a "Keyboard required" notice first; dismiss it to continue anyway
+(fine if a Bluetooth keyboard is paired). Touch controls are planned, see
+the [roadmap](#roadmap) below.
+
 ## Options
 
 Press `4` on the title menu. Navigate with `W/S` or the arrow keys, change
@@ -193,6 +200,9 @@ bundle works unchanged under a project subpath
 - **Networked multiplayer:** the deterministic, input-scripted core is
   lockstep-ready; the next step is an anonymous WebSocket relay plus a
   thin input-broadcast client. No simulation changes expected.
+- **Touch controls:** drag-to-move ships with autofire, plus tap targets
+  for the menu rows — enough to make a phone or tablet playable without a
+  keyboard. Today those visitors get the "Keyboard required" notice above.
 - **Public HTTPS hosting:** done for GitHub Pages — see
   [Deployment](#deployment) above. The `web/` directory is a static bundle, so
   any host that serves `application/wasm` works (Cloudflare Pages, or
