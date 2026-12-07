@@ -1,5 +1,7 @@
 # Starfall
 
+![Starfall gameplay: title screen, wave combat, a stage boss fight, and the final standings](screenshot.png)
+
 **Play now: <https://andrewbenton.github.io/starfall/>** (keyboard required)
 
 A browser-based Galaga-like written in **Go** compiled to WebAssembly and
