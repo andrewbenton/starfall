@@ -94,11 +94,16 @@ type Enemy struct {
 	// anyone else drops nothing.
 	CarriesDrop bool
 
-	// Stage boss firing state (boss.go): burstStart is the sim time the
-	// current burst began, burstShot counts the shots fired within it, and
-	// the two seeds desynchronize the boss's drift and aim sweep.
+	// Stage boss fight state (boss.go): bossVariant selects the archetype
+	// this stage's boss flies; burstStart is the sim time the stinger's
+	// current burst began; burstShot and bossAux count scheduled events for
+	// the active variant (shots-in-burst, ring/cycle/phase index, and each
+	// variant's secondary event); the two seeds desynchronize the boss's
+	// drift, aim sweep, and schedule phases.
 	burstStart            float64
 	burstShot             int
+	bossVariant           int
+	bossAux               int
 	driftPhase, sweepSeed float64
 }
 
