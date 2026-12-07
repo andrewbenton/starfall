@@ -76,9 +76,11 @@ internal/game/    pure simulation: no platform deps, no I/O, fully
                   deterministic. Fixed TickDT = 1/60, seeded RNG.
                   Ships, bullets, enemies (enter → formation → dive →
                   return), waves, collisions, scoring, CPU rival.
-internal/render/  js/wasm only. WebGL batched-triangle renderer (one
-                  shader, one dynamic vertex buffer), decorative
-                  starfield, and a 2D-canvas HUD overlay for text.
+internal/render/  mixed. Pure and natively tested: palette rules,
+                  themes, button layout, sprite definitions. js/wasm:
+                  the WebGL batched-triangle renderer (one shader, one
+                  dynamic vertex buffer), decorative starfield, and a
+                  2D-canvas HUD overlay for text.
 cmd/web/          js/wasm entry point: keyboard mapping, fixed-step
                   accumulator loop on requestAnimationFrame, draw calls.
 cmd/serve/        tiny static server for local play (correct
@@ -93,11 +95,12 @@ never mutates simulation state. That boundary is what the tests lean on.
 ## Testing
 
 ```sh
-make test   # go test ./internal/game/... -race
+make test   # go test ./internal/game/... ./internal/render/... -count=1 -race
 make vet    # native + GOOS=js GOARCH=wasm vet
 ```
 
-The game package is tested natively (no browser needed):
+The simulation and the pure parts of the renderer are tested natively
+(no browser needed):
 
 - **Determinism:** identical seed + identical input script ⇒ identical
   state, verified by a state checksum over thousands of ticks; different
