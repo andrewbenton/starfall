@@ -6,6 +6,17 @@ A browser-based Galaga-like written in **Go** compiled to WebAssembly and
 drawn on a **WebGL canvas**. No game engine, no external dependencies —
 standard library only, by design.
 
+<p align="center">
+  <img src="docs/media/gameplay.png" alt="Starfall gameplay: a duel against the CPU rival amid the swarm">
+</p>
+
+<p align="center">
+  <img src="docs/media/showcase.gif" alt="Starfall: main menu, early waves, and the game-over standings">
+</p>
+
+[Watch the full 72-second match](docs/media/full-match.mp4) — menu, four
+waves, and the final standings, start to finish.
+
 - **Single-player:** you vs. a heuristic CPU rival (Easy / Medium / Hard).
   The CPU is a deterministic state-machine pilot — reaction-time gating,
   aimed fire with lead prediction, threat dodging, aggression and dodge
@@ -213,3 +224,7 @@ bundle works unchanged under a project subpath
   handled in the render/web layers, which are the only js/wasm code.
 - The starfield is decoration driven by real frame time and lives in the
   render package, so it can never affect simulation determinism.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
