@@ -7,10 +7,6 @@ drawn on a **WebGL canvas**. No game engine, no external dependencies —
 standard library only, by design.
 
 <p align="center">
-  <img src="docs/media/gameplay.png" alt="Starfall gameplay: a duel against the CPU rival amid the swarm">
-</p>
-
-<p align="center">
   <img src="docs/media/showcase.gif" alt="Starfall: main menu, early waves, and the game-over standings">
 </p>
 
@@ -56,8 +52,7 @@ There are **no touch controls**: taps and swipes do nothing, and the menus
 are driven by number keys, so a phone or tablet can't get past the title
 screen. Visitors on touch-primary devices — or any phone-sized window —
 get a "Keyboard required" notice first; dismiss it to continue anyway
-(fine if a Bluetooth keyboard is paired). Touch controls are planned, see
-the [roadmap](#roadmap) below.
+(fine if a Bluetooth keyboard is paired). Touch controls are planned.
 
 ## Options
 
@@ -204,26 +199,6 @@ To turn it on, set **Settings → Pages → Build and deployment → Source** to
 **GitHub Actions**. `web/index.html` loads every asset by relative path, so the
 bundle works unchanged under a project subpath
 (`<https://user.github.io/repo/>`) with no base-URL rewriting.
-
-## Roadmap
-
-- **Networked multiplayer:** the deterministic, input-scripted core is
-  lockstep-ready; the next step is an anonymous WebSocket relay plus a
-  thin input-broadcast client. No simulation changes expected.
-- **Touch controls:** drag-to-move ships with autofire, plus tap targets
-  for the menu rows — enough to make a phone or tablet playable without a
-  keyboard. Today those visitors get the "Keyboard required" notice above.
-- **Public HTTPS hosting:** done for GitHub Pages — see
-  [Deployment](#deployment) above. The `web/` directory is a static bundle, so
-  any host that serves `application/wasm` works (Cloudflare Pages, or
-  `cmd/serve` behind a TLS terminator).
-
-## Notes
-
-- Go has no ternary operator and `syscall/js` has sharp edges; both are
-  handled in the render/web layers, which are the only js/wasm code.
-- The starfield is decoration driven by real frame time and lives in the
-  render package, so it can never affect simulation determinism.
 
 ## License
 
