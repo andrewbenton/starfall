@@ -1,0 +1,51 @@
+name: Deploy to GitHub Pages
+
+# Builds the wasm bundle and publishes web/ to GitHub Pages. The site source is
+# the repo's Pages setting, which must be set to "GitHub Actions" (Settings →
+# Pages → Build and deployment → Source).
+#
+# web/index.html loads style.css, wasm_exec.js and main.wasm by relative path,
+# so the bundle works as-is under a project subpath
+# (https://<user>.github.io/<repo>/) with no base-URL rewriting.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A deploy in flight must not be cancelled by a newer push; let it finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # No module cache: stdlib-only project, no go.sum to key off.
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      # main.wasm and wasm_exec.js are gitignored build outputs, so the artifact
+      # has to be assembled here rather than uploaded from the checkout.
+      - name: Build wasm bundle
+        run: make build
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web
+
+      - id: deployment
+        uses: actions/deploy-pages@v5

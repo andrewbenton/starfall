@@ -1,0 +1,13 @@
+{
+  "name": "starfall-e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Browser integration tests for the Starfall Go/WebAssembly game",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

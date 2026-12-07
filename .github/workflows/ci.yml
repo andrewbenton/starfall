@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# The Makefile lists packages explicitly: cmd/web and parts of internal/render
+# are js/wasm-only, so a bare ./... pattern fails natively with "build
+# constraints exclude all Go files". Running the make targets keeps CI in sync
+# with what contributors run locally.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: vet + unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # No module cache: the project is standard-library only, so there is
+      # nothing to cache. (It also has no go.sum, which is what setup-go's
+      # default cache lookup keys off.)
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Vet (native + GOOS=js GOARCH=wasm)
+        run: make vet
+
+      - name: Unit tests
+        run: make test

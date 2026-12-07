@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starfall — Go + WebGL</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="frame">
+  <canvas id="gl" width="800" height="900"></canvas>
+  <canvas id="hud" width="800" height="900"></canvas>
+  <div id="boot">Loading…</div>
+</main>
+<script src="wasm_exec.js"></script>
+<script>
+(async () => {
+  const go = new Go();
+  const boot = document.getElementById("boot");
+  try {
+    const res = await fetch("main.wasm");
+    let mod;
+    if (res.headers.get("Content-Type") === "application/wasm") {
+      mod = await WebAssembly.instantiateStreaming(res, go.importObject);
+    } else {
+      // Server did not send the wasm MIME type; fall back to buffering.
+      mod = await WebAssembly.instantiate(await res.arrayBuffer(), go.importObject);
+    }
+    boot.remove();
+    go.run(mod.instance);
+  } catch (err) {
+    boot.textContent = "Failed to load main.wasm: " + err;
+  }
+})();
+</script>
+</body>
+</html>
