@@ -4,9 +4,8 @@
 // web server, then headless Chromium loads the page and interacts with the
 // wasm game through the window.__starfall test bridge (see cmd/web/main.go).
 //
-// Note: this environment has no npm/npx, so the runner is invoked directly
-// via scripts/test-e2e.sh, which resolves Playwright from a local or sibling
-// node_modules tree.
+// Note: run the suite through scripts/test-e2e.sh (the entry point used by
+// `make test-e2e`), or with `npm run test:e2e` after `npm install`.
 const { defineConfig } = require('@playwright/test');
 
 const PORT = 8123;

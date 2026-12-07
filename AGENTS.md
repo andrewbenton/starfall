@@ -52,10 +52,10 @@ to game logic must preserve this — run `make test` after touching
 
 ## E2E test quirks
 
-- This environment has **no npm/npx**. `scripts/test-e2e.sh` resolves the
-  Playwright CLI from local `node_modules`, `$STARFALL_PW_NODE_MODULES`, or
-  the sibling checkout `/home/andrew/proj/starfall/node_modules` (present),
-  and invokes `node .../cli.js test` directly.
+- `scripts/test-e2e.sh` resolves the Playwright CLI from
+  `$STARFALL_PW_NODE_MODULES`, then the project-local `node_modules`
+  (`npm install`), and invokes `node .../cli.js test` directly; with
+  neither present it exits with setup instructions.
 - Playwright config: port 8123, `workers: 1`, `fullyParallel: false`, and
   `reuseExistingServer: true` (it serves `web/` from disk per request, so a
   stale server is safe; a stale **wasm build** is not — `make build` first).

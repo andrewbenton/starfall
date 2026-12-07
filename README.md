@@ -150,10 +150,9 @@ bridge installed by `cmd/web` (state, mode, wave, frame count, FPS,
 checksum, entity counts, ship snapshots, options, audio state). It never
 mutates simulation state, so it cannot affect determinism.
 
-Playwright is resolved from a local `node_modules` if present, otherwise
-from `$STARFALL_PW_NODE_MODULES` or a sibling checkout — see
-`scripts/test-e2e.sh`. Install with `npm ci` if you want a local copy; the
-committed `package-lock.json` pins the version.
+Playwright is resolved from `$STARFALL_PW_NODE_MODULES`, else from a local
+`node_modules` — see `scripts/test-e2e.sh`. Install with `npm ci` if you want
+a local copy; the committed `package-lock.json` pins the version.
 
 ### Continuous integration
 

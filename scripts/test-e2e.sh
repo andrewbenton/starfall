@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Runs the Playwright browser integration tests for Starfall.
 #
-# This environment has no npm/npx, so instead of `npx playwright test` we
-# resolve the Playwright CLI from a node_modules tree (a local install if
-# present, otherwise a sibling project) and invoke it with node directly.
+# Resolves the @playwright/test CLI from a node_modules tree, in this order:
+#   1. $STARFALL_PW_NODE_MODULES — an explicit tree to use (shared or CI
+#      managed installs).
+#   2. The project-local ./node_modules (`npm install`).
+# The CLI is invoked with node directly so no npx wrapper is required.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -13,19 +15,25 @@ if [ ! -f web/main.wasm ] || [ ! -f web/wasm_exec.js ]; then
   make build >&2
 fi
 
-# Locate Playwright. Prefer a local install; fall back to a sibling checkout.
 PW_ROOT=""
-for cand in "$PWD/node_modules" "${STARFALL_PW_NODE_MODULES:-}"; do
-  if [ -n "$cand" ] && [ -f "$cand/@playwright/test/cli.js" ]; then
-    PW_ROOT="$cand"
+for root in "${STARFALL_PW_NODE_MODULES:-}" "$PWD/node_modules"; do
+  if [ -n "$root" ] && [ -f "$root/@playwright/test/cli.js" ]; then
+    PW_ROOT="$root"
     break
   fi
 done
-if [ -z "$PW_ROOT" ] && [ -d "/home/andrew/proj/starfall/node_modules" ]; then
-  PW_ROOT="/home/andrew/proj/starfall/node_modules"
-fi
+
 if [ -z "$PW_ROOT" ]; then
-  echo "error: @playwright/test not found. Install it with: npm install" >&2
+  cat >&2 <<'EOF'
+error: @playwright/test not found.
+
+Set it up with either:
+  - npm install            (uses the committed package-lock.json), or
+  - STARFALL_PW_NODE_MODULES=/path/to/node_modules scripts/test-e2e.sh
+
+Browser binaries are needed too; install them once with:
+  npx playwright install chromium
+EOF
   exit 1
 fi
 
