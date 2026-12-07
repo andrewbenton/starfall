@@ -25,6 +25,48 @@ async function waitBooted(page) {
   await page.waitForFunction(() => window.__starfall && window.__starfall.ready());
 }
 
+test('page head carries a game-first title, inline favicon, and share metadata', async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto('/');
+
+  // Plain DOM reads — no wasm boot needed for this one.
+  const head = await page.evaluate(() => {
+    const content = (sel) => document.querySelector(sel)?.getAttribute('content') ?? null;
+    const icon = document.querySelector('link[rel~="icon"]');
+    return {
+      title: document.title,
+      description: content('meta[name="description"]'),
+      themeColor: content('meta[name="theme-color"]'),
+      iconHref: icon?.getAttribute('href') ?? null,
+      iconType: icon?.getAttribute('type') ?? null,
+      ogType: content('meta[property="og:type"]'),
+      ogSiteName: content('meta[property="og:site_name"]'),
+      ogTitle: content('meta[property="og:title"]'),
+      ogDescription: content('meta[property="og:description"]'),
+      ogUrl: content('meta[property="og:url"]'),
+    };
+  });
+
+  // The tab/SERP title must lead with the game name, not the tech stack.
+  expect(head.title.startsWith('Starfall')).toBe(true);
+  expect(head.description, 'meta description present').toBeTruthy();
+  expect(head.description.length, 'a real description, not a stub').toBeGreaterThan(40);
+  expect(head.themeColor, 'theme color matches the page background').toBe('#05060d');
+
+  // Favicon: inline SVG data URI, keeping the project free of asset files.
+  expect(head.iconType, 'favicon declared as SVG').toBe('image/svg+xml');
+  expect(head.iconHref, 'favicon is an inline data URI').toMatch(/^data:image\/svg\+xml,/);
+
+  // Open Graph tags power link previews when the URL gets shared.
+  expect(head.ogType).toBe('website');
+  expect(head.ogSiteName).toBe('Starfall');
+  expect(head.ogTitle).toContain('Starfall');
+  expect(head.ogDescription, 'OG description mirrors the meta description').toBe(head.description);
+  expect(head.ogUrl).toBe('https://andrewbenton.github.io/starfall/');
+
+  expect(errors, 'unexpected page errors: ' + errors.join(' | ')).toEqual([]);
+});
+
 test('boots the wasm game and keeps the render loop running', async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto('/');
