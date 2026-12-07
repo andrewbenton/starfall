@@ -67,7 +67,7 @@ to game logic must preserve this — run `make test` after touching
 
 ## Workflow
 
-`TODO.md` (untracked) is the feature roadmap, worked **in order**. Each
-item: implement → automate what can be automated (sim unit tests, e2e) →
-hand to the user for visual browser verification. Mark items `[x]` only
-with the verification status noted.
+Work the feature roadmap top-down, one self-contained item at a time:
+implement → automate what can be automated (sim unit tests, e2e) → hand
+to the user for visual browser verification. Consider an item done only
+once its verification status is noted.
