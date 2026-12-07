@@ -10,6 +10,8 @@ standard library only, by design.
   The CPU is a deterministic state-machine pilot — reaction-time gating,
   aimed fire with lead prediction, threat dodging, aggression and dodge
   skill per difficulty tier. No LLM anywhere in the loop.
+- **Solo:** single-player with no opponent — one ship against the swarm,
+  for a pure survival run. Same waves, same rules, nobody to duel.
 - **Two-player:** local shared-keyboard multiplayer.
 - **Options menu:** frame-rate cap, FPS counter, and a colorblind-safe
   accessibility palette; settings persist in localStorage.
@@ -35,12 +37,13 @@ builds first if needed.
 | Fire (hold)   | Space or F      | Enter or .     |
 | Pause         | P or Esc        | P or Esc       |
 
-Menus: `1` single-player (then `1/2/3` for difficulty), `2` two-player,
-`3` options, `0/Esc` back. Game over: `R` rematch, `M` menu.
+Menus: `1` single-player vs the CPU rival (then `1/2/3` for difficulty),
+`2` solo (no opponent, straight into the match), `3` two-player,
+`4` options, `0/Esc` back. Game over: `R` rematch, `M` menu.
 
 ## Options
 
-Press `3` on the title menu. Navigate with `W/S` or the arrow keys, change
+Press `4` on the title menu. Navigate with `W/S` or the arrow keys, change
 values with `A/D` or the arrow keys, leave with `0/Esc`. Settings are saved
 to localStorage and reloaded on every visit.
 
@@ -118,8 +121,9 @@ The game package is tested natively (no browser needed):
   matrices are a test instrument only — the game never simulates vision).
 - **Options inertness:** options never touch the deterministic simulation;
   identical seed and inputs yield identical checksums regardless of options.
-- **Full matches** play to completion at every difficulty without
-  stalling, and a fuzz harness hammers the sim with random actions.
+- **Full matches** play to completion — at every difficulty, and in solo
+  mode — without stalling, and a fuzz harness hammers the sim with random
+  actions across every menu state.
 
 ### Browser integration tests
 
@@ -136,15 +140,17 @@ runs in a browser:
 2. **Render loop** — a frame counter exposed by the game keeps advancing,
    and a framebuffer readback (`?preserve=1` opt-in) proves real pixels
    are being drawn to the WebGL canvas.
-3. **Two-player start** — pressing `2` starts a match: state, mode, and a
+3. **Solo start** — pressing `2` starts a match with exactly one human
+   ship: no CPU opponent, but a live wave of enemies.
+4. **Two-player start** — pressing `3` starts a match: state, mode, and a
    live wave of enemies.
-4. **Input** — holding `D` moves player 1's ship and advances the
+5. **Input** — holding `D` moves player 1's ship and advances the
    simulation checksum.
-5. **Pause** — `P` toggles between playing and paused.
-6. **Options** — `3` opens the options menu; arrow keys change the
+6. **Pause** — `P` toggles between playing and paused.
+7. **Options** — `4` opens the options menu; arrow keys change the
    frame-rate cap, FPS counter, colorblind palette, and music/SFX volumes,
    and the settings persist into a started match (localStorage).
-7. **Audio** — the WebAudio context reaches `running` state after a user
+8. **Audio** — the WebAudio context reaches `running` state after a user
    gesture.
 
 The tests talk to the game through a small read-only `window.__starfall`

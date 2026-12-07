@@ -256,8 +256,9 @@ func drawMenu(h *HUD) {
 	// a stack of centered slogans.
 	items := []struct{ num, label, desc string }{
 		{"1", "SINGLE PLAYER", "Duel the CPU rival"},
-		{"2", "TWO PLAYERS", "Shared keyboard"},
-		{"3", "OPTIONS", "Video & accessibility"},
+		{"2", "SOLO", "No opponent — just the swarm"},
+		{"3", "TWO PLAYERS", "Shared keyboard"},
+		{"4", "OPTIONS", "Video & accessibility"},
 	}
 	for i, it := range items {
 		y := 480 + float64(i)*52
@@ -424,14 +425,17 @@ func drawGameOver(h *HUD, g *game.Game) {
 		h.Text(400, 380+float64(i)*48, line, AlignCenter)
 	}
 
-	h.Font(34, true)
-	banner := WinnerLine(g)
-	if banner == "DEAD HEAT" {
-		h.SetColor(0.8, 0.85, 1, 1)
-	} else {
-		h.SetColor(1, 0.85, 0.3, 1)
+	// Solo has no rival to declare over: WinnerLine is empty and the banner
+	// is skipped entirely.
+	if banner := WinnerLine(g); banner != "" {
+		h.Font(34, true)
+		if banner == "DEAD HEAT" {
+			h.SetColor(0.8, 0.85, 1, 1)
+		} else {
+			h.SetColor(1, 0.85, 0.3, 1)
+		}
+		h.Text(400, 540, banner, AlignCenter)
 	}
-	h.Text(400, 540, banner, AlignCenter)
 
 	drawRestartButton(h)
 

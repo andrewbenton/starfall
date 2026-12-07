@@ -40,12 +40,16 @@ const (
 	WaveClearDuration = 2.2
 )
 
-// Mode selects single-player (human vs CPU rival) or local two-player.
+// Mode selects who is flying: a human dueling the CPU rival, a human alone
+// against the swarm, or local two-player on a shared keyboard.
 type Mode int
 
 const (
 	ModeSingle Mode = iota
 	ModeTwoPlayer
+	// ModeSolo is single-player with no CPU opponent: one human ship
+	// versus the waves only.
+	ModeSolo
 )
 
 // Difficulty controls the CPU rival's heuristic skill in single-player.
